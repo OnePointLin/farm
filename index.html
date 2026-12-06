@@ -493,7 +493,7 @@ function newSave(){
   land[2]={t:'field',plots:[null,null,null,null]};
   return {money:600,inv:{},land,slots:3,orders:[],done:0,xp:0,at:Date.now(),v:1};
 }
-const DEMO=/demo\.html$/i.test(location.pathname);
+const DEMO=false;
 function demoSave(){
   const s=newSave(), now=Date.now();
   const plan=['coop','field','cowshed','sty','field','feedmill','field','bakery','field','dairy','field','kitchen','coop','sweets','field','cowshed','field','sty','field','coop','field','field','field','field','field'];
@@ -1329,7 +1329,7 @@ function tapField(L,d){
     const got={};
     for(const [p,k] of ready){ got[p.c]=(got[p.c]||0)+1; d.plots[k]=null; const R=plotRect(L,k); burst(R.x+R.s/2,R.y+R.s/2,['#fff3b0','#c9f0b0','#ffffff'],6,70); flyItem(R.x+R.s/2,R.y+R.s/2,p.c); }
     let fy=L.y+16;
-    for(const id in got){ add(id,got[id]); add('seed_'+id,got[id]*2); floats.push({x:L.x+P/2,y:fy,text:`+${got[id]} ${NAMES[id]}　+${got[id]*2} 種子`,life:0}); fy+=20; }
+    for(const id in got){ add(id,got[id]*2); floats.push({x:L.x+P/2,y:fy,text:`+${got[id]*2} ${NAMES[id]}`,life:0}); fy+=20; }
     save(); refreshTop(); return;
   }
   const dry=d.plots.map((p,k)=>[p,k]).filter(([p])=>p&&!p.w);
@@ -1348,8 +1348,13 @@ function tapField(L,d){
 function plant(i,id){
   if(lockLv(id)){ toast(`農場 Lv ${UNLOCK[id]} 才能種${CROPS[id].n}`); return; }
   const d=S.land[i]; let n=0;
-  for(let k=0;k<4;k++) if(!d.plots[k]&&inv('seed_'+id)>0){ d.plots[k]={c:id,w:false,end:0}; add('seed_'+id,-1); n++; }
-  if(!n){ toast(inv('seed_'+id)?'田地已經種滿了':'種子不夠，先買一些吧'); return; }
+  for(let k=0;k<4;k++) if(!d.plots[k]){
+    if(inv('seed_'+id)>0) add('seed_'+id,-1);
+    else if(inv(id)>0) add(id,-1);
+    else break;
+    d.plots[k]={c:id,w:false,end:0}; n++;
+  }
+  if(!n){ toast(inv('seed_'+id)+inv(id)?'田地已經種滿了':'種子不夠，先買一些吧'); return; }
   const L=LANDS[i]; burst(L.x+P/2,L.y+P/2,['#c9a27a','#a8d88f','#ffffff'],10,70);
   toast(`種了 ${n} 格${CROPS[id].n}，點一下田地澆水`);
   save(); if(!d.plots.some(p=>!p)) closeModal('pm');
@@ -1360,9 +1365,9 @@ function openSeeds(i){
     render:()=>{
       let h='<div class="list">';
       for(const id of CROP_IDS){
-        const C=CROPS[id], n=inv('seed_'+id), cost=C.seed*5, lk=lockLv(id);
+        const C=CROPS[id], n=inv('seed_'+id)+inv(id), cost=C.seed*5, lk=lockLv(id);
         if(lk){ h+=`<div class="it" style="opacity:.6">${img('seed_'+id,'ic')}<div class="info"><div class="nm">${C.n}</div><div class="dt">成長 ${fmtTime(C.time)}</div></div><div class="btns"><button class="sbtn no">Lv ${lk} 解鎖</button></div></div>`; continue; }
-        h+=`<div class="it">${img('seed_'+id,'ic')}<div class="info"><div class="nm">${C.n}</div><div class="dt">成長 ${fmtTime(C.time)}<br>種子 <b>${n}</b> 顆</div></div>
+        h+=`<div class="it">${img('seed_'+id,'ic')}<div class="info"><div class="nm">${C.n}</div><div class="dt">成長 ${fmtTime(C.time)}<br>種子 <b>${inv('seed_'+id)}</b>　${C.n} <b>${inv(id)}</b></div></div>
           <div class="btns"><button class="sbtn mint ${n?'':'no'}" data-a="plant" data-v="${id}">種下</button>
           <button class="sbtn ${S.money>=cost?'':'no'}" data-a="buy" data-v="${id}">買 5 顆 ${COIN}${cost}</button></div></div>`;
       }
@@ -1598,16 +1603,16 @@ function openBarn(){
         const have=ids.filter(id=>inv(id)>0); if(!have.length) continue; any=true;
         h+=`<div class="sec">${nm}</div><div class="list">`;
         for(const id of have){
-          const sp=sellPrice(id);
-          h+=`<div class="it">${img(id,'ic')}<div class="info"><div class="nm">${NAMES[id]}</div><div class="dt">擁有 <b>${inv(id)}</b></div></div>
-            <div class="btns"><button class="sbtn" data-a="sell" data-v="${id}">賣 1 ${COIN}${sp}</button></div></div>`;
+          const sp=sellPrice(id), seed=id.startsWith('seed_');
+          h+=`<div class="it">${img(id,'ic')}<div class="info"><div class="nm">${NAMES[id]}</div><div class="dt">擁有 <b>${inv(id)}</b>${seed?'　只能種':''}</div></div>
+            <div class="btns">${seed?'':`<button class="sbtn" data-a="sell" data-v="${id}">賣 1 ${COIN}${sp}</button>`}</div></div>`;
         }
         h+='</div>';
       }
       return any?h:'<div class="emptytxt">倉庫還是空的，去田裡種點東西吧</div>';
     },
     act:(a,v)=>{
-      if(a!=='sell'||inv(v)<1) return;
+      if(a!=='sell'||inv(v)<1||v.startsWith('seed_')) return;
       add(v,-1); S.money+=sellPrice(v); bumpMoney(); save(); refreshTop();
     }
   });
