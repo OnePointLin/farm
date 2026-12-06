@@ -137,7 +137,7 @@
   .order .who{font-weight:bold;font-size:14.5px}
   .order .who small{display:block;font-size:11.5px;color:var(--sub);font-weight:normal}
   .order .rw{margin-left:auto;display:flex;align-items:center;gap:3px;font-weight:bold;color:#d9735a;font-size:16px}
-  .order .rw svg{width:20px;height:20px}
+  .order .rw svg{width:20px;height:20px;vertical-align:-4px}
   .order .items{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
   .ochip{display:flex;align-items:center;gap:1px;background:#f8f0e4;border-radius:14px;padding:2px 9px 2px 2px;font-size:13px;font-weight:bold;color:#d9534a}
   .ochip img{width:32px;height:32px}
@@ -174,6 +174,44 @@
   #title p{color:var(--sub);margin:8px 0 26px;letter-spacing:2px;font-size:15px}
   #title .mbtn{width:210px}
 
+  /* ===== 等級 / 廣告錢 ===== */
+  #lvPill{gap:6px;padding:0 12px 0 10px;font-size:15px}
+  #lvPill .lvn{color:#5a8f6a}
+  .xpbar{width:46px;height:8px;border-radius:5px;background:#e8dccd;overflow:hidden}
+  .xpbar i{display:block;height:100%;width:0;background:#7cc28a;border-radius:5px;transition:width .3s}
+  #cashBtn{color:#d9735a}
+  #cashBtn.off{opacity:.55}
+  #lvPill:active{transform:translateY(2px)}
+  .rw .xp{display:block;font-size:11.5px;color:#5a8f6a;text-align:right}
+  .unl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0 2px}
+  .unl div{width:76px;display:flex;flex-direction:column;align-items:center;font-size:12.5px;font-weight:bold}
+  .unl img{width:56px;height:56px;border-radius:16px;background:#f7efe3;margin-bottom:3px}
+  .lvbig{text-align:center;font-size:44px;font-weight:bold;color:#5a8f6a;line-height:1.1;margin:2px 0 8px}
+
+  /* ===== 證書 ===== */
+  #certModal{z-index:40;background:rgba(80,55,40,.55)}
+  .cert{
+    position:relative;width:100%;max-width:370px;background:#fffdf6;border-radius:20px;padding:24px 22px 22px;text-align:center;
+    box-shadow:0 0 0 6px #f3dcc0,0 14px 34px rgba(0,0,0,.3);animation:pop .4s cubic-bezier(.3,1.5,.6,1);
+  }
+  .cert:before{content:'';position:absolute;inset:9px;border:2px dashed #e8b98f;border-radius:14px;pointer-events:none}
+  .cert .ct{font-size:13px;color:#c99a6a;letter-spacing:6px;font-weight:bold}
+  .cert h2{font-size:28px;color:#c7684f;letter-spacing:5px;margin:4px 0 2px}
+  #certCv{width:280px;height:150px;display:block;margin:6px auto 4px}
+  .cert .cb{font-size:14.5px;line-height:1.8;color:var(--ink)}
+  .cert .cb b{color:#c7684f}
+  .cstats{display:flex;justify-content:center;gap:16px;margin:12px 0 4px}
+  .cstats div{font-size:11.5px;color:var(--sub)}
+  .cstats b{display:block;font-size:18px;color:var(--ink)}
+  .cdate{font-size:12px;color:var(--sub);margin-top:8px}
+  .seal{
+    position:absolute;right:18px;top:104px;width:64px;height:64px;border-radius:50%;border:3px solid #e0524a;
+    color:#e0524a;font-weight:bold;font-size:13px;line-height:1.25;display:flex;align-items:center;justify-content:center;
+    transform:rotate(-14deg);opacity:.85;letter-spacing:1px;
+  }
+  .seal:before{content:'';position:absolute;inset:4px;border:1.5px solid #e0524a;border-radius:50%}
+  .cert .mbtn{margin-top:16px}
+
   .toast{
     position:fixed;left:50%;z-index:80;top:calc(env(safe-area-inset-top) + 62px);
     transform:translateX(-50%) translateY(-10px);opacity:0;pointer-events:none;white-space:nowrap;
@@ -197,6 +235,7 @@
     </svg>
     <span id="money">0</span>
   </div>
+  <button class="pill" id="lvPill"><span class="lvn">Lv <span id="lvNum">1</span></span><span class="xpbar"><i id="xpFill"></i></span></button>
   <div class="grow"></div>
   <button class="pill" id="homeBtn" aria-label="回到農場大門">
     <svg viewBox="0 0 30 30" aria-hidden="true">
@@ -234,6 +273,15 @@
       <path d="M12 13 H20 M12 17 H20 M12 21 H17" stroke="#d9b48a" stroke-width="2" stroke-linecap="round"/>
     </svg>訂單
     <span class="badge" id="ordBadge"></span>
+  </button>
+  <button class="bbtn" id="cashBtn">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="3" y="6" width="26" height="18" rx="4.5" fill="#ff9f86"/>
+      <rect x="6.5" y="9.5" width="19" height="11" rx="2.5" fill="#fff6ea"/>
+      <path d="M13.5 11.8 V18.2 L19 15Z" fill="#e8876c"/>
+      <path d="M11 28 H21" stroke="#c9775f" stroke-width="2.6" stroke-linecap="round"/>
+    </svg><span>+<span id="cashAmt">100</span></span>
+    <span class="badge on" id="cashLeft" style="background:#5bb5a3"></span>
   </button>
 </div>
 
@@ -277,6 +325,34 @@
       <div id="adS"></div>
       <button id="adCta"></button>
     </div>
+  </div>
+</div>
+
+<!-- 升級 -->
+<div class="modal" id="lvModal">
+  <div class="panel" style="max-width:320px">
+    <h3>農場升級了</h3>
+    <div class="lvbig" id="lvBig"></div>
+    <div class="unl" id="lvUnl"></div>
+    <div class="btnrow"><button class="mbtn" data-close>好</button></div>
+  </div>
+</div>
+
+<!-- 證書 -->
+<div class="modal" id="certModal">
+  <div class="cert">
+    <div class="ct">CERTIFICATE</div>
+    <h2>農場主人證書</h2>
+    <canvas id="certCv" width="560" height="300"></canvas>
+    <div class="cb">玫瑰金農場已經升到 <b>Lv 100</b><br>是小鎮最棒的農場主人</div>
+    <div class="cstats">
+      <div><b id="cDone">0</b>完成訂單</div>
+      <div><b id="cLand">0</b>擁有土地</div>
+      <div><b id="cAnimal">0</b>動物夥伴</div>
+    </div>
+    <div class="cdate" id="cDate"></div>
+    <div class="seal">玫瑰金<br>農場</div>
+    <button class="mbtn" data-close>收好證書</button>
   </div>
 </div>
 
@@ -378,6 +454,28 @@ const SLOT_COST={3:300,4:800,5:2000,6:5000,7:12000,8:30000};
 const SLOT_MAX=9;
 const REFILL=12000;
 
+/* ================= 等級 ================= */
+const MAX_LV=100;
+const AD_CASH=100, CASH_DAILY=5;
+const UNLOCK={field:1,wheat:1,coop:1,chicken:1,corn:2,feedmill:3,bakery:4,carrot:5,cowshed:6,cow:6,dairy:7,tomato:8,sty:9,pig:9,kitchen:10,strawberry:12,sweets:14};
+const FEED_LV={feed_chicken:1,feed_cow:6,feed_pig:9};
+const ITEM_LV={egg:UNLOCK.chicken,milk:UNLOCK.cow,pork:UNLOCK.pig};
+for(const id of CROP_IDS){ ITEM_LV[id]=UNLOCK[id]; ITEM_LV['seed_'+id]=UNLOCK[id]; }
+for(const m of MACH_IDS) for(const r of MACH[m].r) ITEM_LV[r.out]=Math.max(UNLOCK[m],FEED_LV[r.out]||1,...r.in.map(([i])=>ITEM_LV[i]));
+function xpNeed(l){ return Math.round(8+l*5+l*l*.4); }
+let XP_TOTAL=0; for(let l=1;l<MAX_LV;l++) XP_TOTAL+=xpNeed(l);
+function lvInfo(xp){ let l=1,x=xp; while(l<MAX_LV&&x>=xpNeed(l)){ x-=xpNeed(l); l++; } return {lv:l,cur:x,need:l<MAX_LV?xpNeed(l):0}; }
+const level=()=>lvInfo(S.xp||0).lv;
+const lockLv=k=>UNLOCK[k]>level()?UNLOCK[k]:0;
+function orderXp(o){ let s=0; for(const [id,q] of o.items) s+=VAL[id]*q; return Math.max(2,Math.round(s/5))+(o.items.length-1)*3; }
+function unlockInfo(k){
+  if(CROPS[k]) return {n:CROPS[k].n,ic:'seed_'+k};
+  if(ANIMALS[k]) return {n:ANIMALS[k].n,ic:'a_'+k};
+  if(k==='field') return {n:'田地',ic:'wheat'};
+  if(PENS[k]) return {n:BNAME[k],ic:'a_'+PENS[k].a};
+  return {n:MACH[k].n,ic:MACH[k].icon};
+}
+
 /* ================= 地圖 ================= */
 const P=168, G=22, COLS=5, ROWS=5, M=60, TOP=258;
 const WW=M*2+COLS*P+(COLS-1)*G, WH=TOP+ROWS*P+(ROWS-1)*G+80;
@@ -393,16 +491,30 @@ let S;
 function newSave(){
   const land={}; for(const i of START) land[i]={t:null};
   land[2]={t:'field',plots:[null,null,null,null]};
-  return {money:600,inv:{},land,slots:3,orders:[],done:0,at:Date.now(),v:1};
+  return {money:600,inv:{},land,slots:3,orders:[],done:0,xp:0,at:Date.now(),v:1};
+}
+const DEMO=/demo\.html$/i.test(location.pathname);
+function demoSave(){
+  const s=newSave(), now=Date.now();
+  const plan=['coop','field','cowshed','sty','field','feedmill','field','bakery','field','dairy','field','kitchen','coop','sweets','field','cowshed','field','sty','field','coop','field','field','field','field','field'];
+  const crops=CROP_IDS;
+  plan.forEach((t,i)=>{
+    if(t==='field') s.land[i]={t,plots:[0,1,2,3].map(k=>({c:crops[(i+k)%5],w:true,end:now-1000}))};
+    else if(PENS[t]) s.land[i]={t,an:Array.from({length:PENS[t].cap},(_,k)=>({fed:true,end:k?now+60000:now-1000}))};
+    else s.land[i]={t,jobs:[]};
+  });
+  Object.assign(s,{money:1286400,xp:XP_TOTAL,done:1520,slots:9,certAt:now});
+  return s;
 }
 function load(){
+  if(DEMO) return null;
   try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)); if(d&&typeof d.money==='number'&&d.land) return d; }catch(e){}
   return null;
 }
 const loaded=load();
-S=loaded||newSave();
+S=loaded||(DEMO?demoSave():newSave());
 const isReturning=!!loaded;
-function save(){ S.at=Date.now(); try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){} }
+function save(){ if(DEMO) return; S.at=Date.now(); try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){} }
 
 /* ================= 工具 ================= */
 const inv=id=>S.inv[id]||0;
@@ -1084,7 +1196,8 @@ function orderPool(){
   w('wheat',5); w('corn',4); w('carrot',3); w('tomato',2); w('strawberry',2);
   for(const id of ['egg','milk','pork']) if(canSource(id,o)) w(id,4);
   for(const m of MACH_IDS) for(const r of MACH[m].r) if(!r.out.startsWith('feed')&&canSource(r.out,o)) w(r.out,3);
-  return pool;
+  const lv=level();
+  return pool.filter(([id])=>ITEM_LV[id]<=lv);
 }
 function wpick(pool){ let t=0; for(const p of pool) t+=p[1]; let r=Math.random()*t; for(const p of pool){ r-=p[1]; if(r<=0) return p[0]; } return pool[0][0]; }
 function newOrder(){
@@ -1233,6 +1346,7 @@ function tapField(L,d){
   if(g) toast(`${CROPS[g.c].n}還要 ${fmtTime((g.end-now)/1000)} 才能收成`);
 }
 function plant(i,id){
+  if(lockLv(id)){ toast(`農場 Lv ${UNLOCK[id]} 才能種${CROPS[id].n}`); return; }
   const d=S.land[i]; let n=0;
   for(let k=0;k<4;k++) if(!d.plots[k]&&inv('seed_'+id)>0){ d.plots[k]={c:id,w:false,end:0}; add('seed_'+id,-1); n++; }
   if(!n){ toast(inv('seed_'+id)?'田地已經種滿了':'種子不夠，先買一些吧'); return; }
@@ -1246,7 +1360,8 @@ function openSeeds(i){
     render:()=>{
       let h='<div class="list">';
       for(const id of CROP_IDS){
-        const C=CROPS[id], n=inv('seed_'+id), cost=C.seed*5;
+        const C=CROPS[id], n=inv('seed_'+id), cost=C.seed*5, lk=lockLv(id);
+        if(lk){ h+=`<div class="it" style="opacity:.6">${img('seed_'+id,'ic')}<div class="info"><div class="nm">${C.n}</div><div class="dt">成長 ${fmtTime(C.time)}</div></div><div class="btns"><button class="sbtn no">Lv ${lk} 解鎖</button></div></div>`; continue; }
         h+=`<div class="it">${img('seed_'+id,'ic')}<div class="info"><div class="nm">${C.n}</div><div class="dt">成長 ${fmtTime(C.time)}<br>種子 <b>${n}</b> 顆</div></div>
           <div class="btns"><button class="sbtn mint ${n?'':'no'}" data-a="plant" data-v="${id}">種下</button>
           <button class="sbtn ${S.money>=cost?'':'no'}" data-a="buy" data-v="${id}">買 5 顆 ${COIN}${cost}</button></div></div>`;
@@ -1257,7 +1372,7 @@ function openSeeds(i){
     },
     act:(a,v)=>{
       if(a==='plant') plant(i,v);
-      else if(a==='buy') buy('seed_'+v,5,CROPS[v].seed*5);
+      else if(a==='buy'){ if(lockLv(v)) return; buy('seed_'+v,5,CROPS[v].seed*5); }
       else if(a==='rm') demolish(i);
     }
   });
@@ -1287,6 +1402,7 @@ function feedAll(i){
 function collectPen(i){ tapPen(LANDS[i],S.land[i]); }
 function buyAnimal(type,i){
   const A=ANIMALS[type];
+  if(lockLv(type)){ toast(`農場 Lv ${UNLOCK[type]} 才能養${A.n}`); return; }
   let idx=i;
   if(idx==null){ for(const k in S.land){ const d=S.land[k]; if(d.t===A.pen&&d.an.length<PENS[d.t].cap){ idx=+k; break; } } }
   if(idx==null){ toast(`要先在空地蓋一座${BNAME[A.pen]}`); return; }
@@ -1352,6 +1468,7 @@ function collectMach(i){
 }
 function make(i,ri){
   const d=S.land[i], r=MACH[d.t].r[ri], now=Date.now();
+  if(ITEM_LV[r.out]>level()){ toast(`農場 Lv ${ITEM_LV[r.out]} 才能做${NAMES[r.out]}`); return; }
   if(d.jobs.length>=QUEUE_MAX){ toast(d.jobs.some(j=>j.end<=now)?'先把做好的收起來':'工坊排滿了，等一下再做'); return; }
   const lack=r.in.filter(([id,q])=>inv(id)<q);
   if(lack.length){ toast(`${lack.map(([id])=>NAMES[id]).join('、')}不夠`); return; }
@@ -1377,7 +1494,8 @@ function openMach(i){
       if(d.jobs.some(j=>j.end<=now)) h+=`<button class="mbtn mint small" data-a="get" style="margin-bottom:10px">收取做好的東西</button>`;
       h+='<div class="list">';
       D.r.forEach((r,ri)=>{
-        const ok=r.in.every(([id,q])=>inv(id)>=q)&&d.jobs.length<QUEUE_MAX;
+        const ok=r.in.every(([id,q])=>inv(id)>=q)&&d.jobs.length<QUEUE_MAX, lk=ITEM_LV[r.out]>level()?ITEM_LV[r.out]:0;
+        if(lk){ h+=`<div class="it" style="opacity:.6">${img(r.out,'ic')}<div class="info"><div class="nm">${NAMES[r.out]}</div><div class="dt">${fmtTime(r.t)}</div></div><div class="btns"><button class="sbtn no">Lv ${lk} 解鎖</button></div></div>`; return; }
         h+=`<div class="it">${img(r.out,'ic')}<div class="info"><div class="nm">${NAMES[r.out]}${r.q>1?` x${r.q}`:''}</div><div class="dt">${fmtTime(r.t)}　擁有 ${inv(r.out)}</div>
           <div class="needs">${r.in.map(([id,q])=>`<span class="need ${inv(id)>=q?'':'lack'}">${img(id)}${inv(id)}/${q}</span>`).join('')}</div></div>
           <div class="btns"><button class="sbtn mint ${ok?'':'no'}" data-a="make" data-v="${ri}">製作</button></div></div>`;
@@ -1398,14 +1516,15 @@ function openBuild(i){
       const o=owned(); let h='<div class="list">';
       for(const B of BUILDS){
         const built=MACH[B.id]&&o.mach[B.id];
-        const ico=B.id==='field'?'wheat':PENS[B.id]?'a_'+PENS[B.id].a:MACH[B.id].icon;
+        const ico=B.id==='field'?'wheat':PENS[B.id]?'a_'+PENS[B.id].a:MACH[B.id].icon, lk=lockLv(B.id);
+        if(lk){ h+=`<div class="it" style="opacity:.6">${img(ico,'ic')}<div class="info"><div class="nm">${B.n}</div><div class="dt">${B.d}</div></div><div class="btns"><button class="sbtn no">Lv ${lk} 解鎖</button></div></div>`; continue; }
         h+=`<div class="it">${img(ico,'ic')}<div class="info"><div class="nm">${B.n}</div><div class="dt">${B.d}</div></div>
           <div class="btns">${built?'<button class="sbtn no">已經蓋了</button>':`<button class="sbtn ${S.money>=B.cost?'':'no'}" data-a="build" data-v="${B.id}">${COIN}${fmt(B.cost)}</button>`}</div></div>`;
       }
       return h+'</div>';
     },
     act:(a,v)=>{
-      const B=BUILDS.find(b=>b.id===v); if(!B) return;
+      const B=BUILDS.find(b=>b.id===v); if(!B||lockLv(v)) return;
       if(MACH[v]&&owned().mach[v]){ toast('每種工坊只能蓋一間'); return; }
       if(S.money<B.cost){ toast('錢幣還不夠喔'); return; }
       S.money-=B.cost;
@@ -1437,17 +1556,20 @@ function openShop(){
     render:()=>{
       let h=`<div class="tabs"><button class="tab ${shopTab==='seed'?'on':''}" data-a="tab" data-v="seed">種子</button><button class="tab ${shopTab==='feed'?'on':''}" data-a="tab" data-v="feed">飼料</button><button class="tab ${shopTab==='animal'?'on':''}" data-a="tab" data-v="animal">動物</button></div><div class="list">`;
       if(shopTab==='seed') for(const id of CROP_IDS){
-        const C=CROPS[id];
+        const C=CROPS[id], lk=lockLv(id);
+        if(lk){ h+=`<div class="it" style="opacity:.6">${img('seed_'+id,'ic')}<div class="info"><div class="nm">${C.n}種子</div><div class="dt">成長 ${fmtTime(C.time)}</div></div><div class="btns"><button class="sbtn no">Lv ${lk} 解鎖</button></div></div>`; continue; }
         h+=`<div class="it">${img('seed_'+id,'ic')}<div class="info"><div class="nm">${C.n}種子</div><div class="dt">成長 ${fmtTime(C.time)}　擁有 <b>${inv('seed_'+id)}</b></div></div>
           <div class="btns"><button class="sbtn ${S.money>=C.seed?'':'no'}" data-a="b" data-v="seed_${id}|1|${C.seed}">買 1 ${COIN}${C.seed}</button><button class="sbtn ${S.money>=C.seed*5?'':'no'}" data-a="b" data-v="seed_${id}|5|${C.seed*5}">買 5 ${COIN}${C.seed*5}</button></div></div>`;
       }
       else if(shopTab==='feed') for(const id of Object.keys(FEED_PRICE)){
-        const pr=FEED_PRICE[id];
+        const pr=FEED_PRICE[id], lk=FEED_LV[id]>level()?FEED_LV[id]:0;
+        if(lk){ h+=`<div class="it" style="opacity:.6">${img(id,'ic')}<div class="info"><div class="nm">${NAMES[id]}</div></div><div class="btns"><button class="sbtn no">Lv ${lk} 解鎖</button></div></div>`; continue; }
         h+=`<div class="it">${img(id,'ic')}<div class="info"><div class="nm">${NAMES[id]}</div><div class="dt">擁有 <b>${inv(id)}</b> 包<br>蓋了飼料廠可以自己做</div></div>
           <div class="btns"><button class="sbtn ${S.money>=pr?'':'no'}" data-a="b" data-v="${id}|1|${pr}">買 1 ${COIN}${pr}</button><button class="sbtn ${S.money>=pr*5?'':'no'}" data-a="b" data-v="${id}|5|${pr*5}">買 5 ${COIN}${pr*5}</button></div></div>`;
       }
       else for(const type of Object.keys(ANIMALS)){
-        const A=ANIMALS[type]; let cnt=0,cap=0;
+        const A=ANIMALS[type]; let cnt=0,cap=0; const lk=lockLv(type);
+        if(lk){ h+=`<div class="it" style="opacity:.6">${img('a_'+type,'ic')}<div class="info"><div class="nm">${A.n}</div><div class="dt">每 ${fmtTime(A.time)} 產${NAMES[A.prod]}</div></div><div class="btns"><button class="sbtn no">Lv ${lk} 解鎖</button></div></div>`; continue; }
         for(const k in S.land){ const d=S.land[k]; if(d.t===A.pen){ cnt+=d.an.length; cap+=PENS[d.t].cap; } }
         h+=`<div class="it">${img('a_'+type,'ic')}<div class="info"><div class="nm">${A.n}</div><div class="dt">每 ${fmtTime(A.time)} 產${NAMES[A.prod]}<br>${cap?`${BNAME[A.pen]}空位 <b>${cap-cnt}</b>`:`<b style="color:#e0524a">要先蓋${BNAME[A.pen]}</b>`}</div></div>
           <div class="btns"><button class="sbtn ${S.money>=A.cost&&cap>cnt?'':'no'}" data-a="animal" data-v="${type}">${COIN}${A.cost}</button></div></div>`;
@@ -1456,7 +1578,7 @@ function openShop(){
     },
     act:(a,v)=>{
       if(a==='tab'){ shopTab=v; return; }
-      if(a==='b'){ const [id,n,cost]=v.split('|'); buy(id,+n,+cost); }
+      if(a==='b'){ const [id,n,cost]=v.split('|'); if((ITEM_LV[id]&&ITEM_LV[id]>level()&&id.startsWith('seed_'))||(FEED_LV[id]>level())) return; buy(id,+n,+cost); }
       if(a==='animal') buyAnimal(v,null);
     }
   });
@@ -1501,7 +1623,7 @@ function openOrders(){
       S.orders.forEach((o,k)=>{
         if(!o.who){ h+=`<div class="order wait">下一位居民 <b data-end="${o.next}" data-done="快到了"></b> 後來</div>`; return; }
         const ok=canDeliver(o);
-        h+=`<div class="order"><div class="hd"><img src="${faceUrl(o.who)}" alt=""><div class="who">${o.who.name}<small>想要買這些</small></div><div class="rw">${COIN}${fmt(o.money)}</div></div>
+        h+=`<div class="order"><div class="hd"><img src="${faceUrl(o.who)}" alt=""><div class="who">${o.who.name}<small>想要買這些</small></div><div class="rw"><div>${COIN}${fmt(o.money)}<span class="xp">經驗 +${orderXp(o)}</span></div></div></div>
           <div class="items">${o.items.map(([id,q])=>`<span class="ochip ${inv(id)>=q?'ok':''}">${img(id)}${Math.min(inv(id),q)}/${q}</span>`).join('')}</div>
           <div class="ft"><button class="mbtn ${adLeft()?'ghost':'no'}" data-a="skip" data-v="${k}">${adLeft()?'看廣告換一張':'今天換完了'}</button><button class="mbtn mint ${ok?'':'no'}" data-a="give" data-v="${k}">交貨</button></div></div>`;
       });
@@ -1525,12 +1647,14 @@ function deliver(k){
   if(!canDeliver(o)){ toast(`${o.items.filter(([id,q])=>inv(id)<q).map(([id])=>NAMES[id]).join('、')}還不夠`); return; }
   for(const [id,q] of o.items) add(id,-q);
   S.money+=o.money; S.done++;
+  const lv0=level(), gx=orderXp(o); S.xp=Math.min(XP_TOTAL,(S.xp||0)+gx);
+  const lv1=level(); if(lv1>lv0) setTimeout(()=>levelUp(lv0,lv1),700);
   const sp=spot(k), ico=$('coinIco').getBoundingClientRect();
   for(let i=0;i<6;i++) flyers.push({x:sp.x-cam.x+(Math.random()-.5)*20,y:sp.y-20-cam.y,tx:ico.left+ico.width/2,ty:ico.top+ico.height/2,t:-i*.06,dur:.6,coin:true});
   if(!$('pm').classList.contains('on')) floats.push({x:sp.x,y:sp.y-40,text:'+'+fmt(o.money),life:0});
   folkLeave(k,true);
   S.orders[k]={next:Date.now()+REFILL};
-  toast(`${o.who.name}付了 ${fmt(o.money)} 錢幣`);
+  toast(`${o.who.name}付了 ${fmt(o.money)} 錢幣　經驗 +${gx}`);
   bumpMoney(); save(); refreshTop();
 }
 
@@ -1993,6 +2117,70 @@ function refreshTop(){
   $('money').textContent=fmt(S.money);
   ordReady=readyOrders();
   const b=$('ordBadge'); b.textContent=ordReady; b.classList.toggle('on',ordReady>0);
+  const li=lvInfo(S.xp||0);
+  $('lvNum').textContent=li.lv;
+  $('xpFill').style.width=(li.lv>=MAX_LV?100:li.cur/li.need*100)+'%';
+  const cl=cashLeft();
+  $('cashLeft').textContent=cl; $('cashLeft').style.display=cl?'flex':'none';
+  $('cashBtn').classList.toggle('off',!cl);
+}
+function cashLeft(){ if(S.cashDay!==todayKey()){ S.cashDay=todayKey(); S.cashUsed=0; } return Math.max(0,CASH_DAILY-(S.cashUsed||0)); }
+$('cashAmt').textContent=AD_CASH;
+$('cashBtn').addEventListener('click',()=>{
+  if(!running) return;
+  if(!cashLeft()){ toast('今天的廣告看完了，明天再來'); return; }
+  showAd(()=>{
+    if(!cashLeft()) return;
+    S.cashUsed=(S.cashUsed||0)+1; S.money+=AD_CASH;
+    const r=$('cashBtn').getBoundingClientRect(), ico=$('coinIco').getBoundingClientRect();
+    for(let i=0;i<6;i++) flyers.push({x:r.left+r.width/2,y:r.top+r.height/2,tx:ico.left+ico.width/2,ty:ico.top+ico.height/2,t:-i*.06,dur:.6,coin:true});
+    toast(`拿到 ${AD_CASH} 錢幣，今天還能看 ${cashLeft()} 次`);
+    bumpMoney(); save(); refreshTop();
+  });
+});
+$('lvPill').addEventListener('click',()=>{
+  if(!running) return;
+  const li=lvInfo(S.xp||0);
+  if(li.lv>=MAX_LV) openCert();
+  else toast(`Lv ${li.lv}　經驗 ${li.cur}/${li.need}`);
+});
+let certAfterLv=false;
+function levelUp(a,b){
+  $('lvBig').textContent='Lv '+b;
+  const ks=Object.keys(UNLOCK).filter(k=>UNLOCK[k]>a&&UNLOCK[k]<=b);
+  $('lvUnl').innerHTML=ks.map(k=>{ const u=unlockInfo(k); return `<div>${img(u.ic)}${u.n}</div>`; }).join('');
+  $('lvUnl').style.display=ks.length?'flex':'none';
+  confetti(cam.x+W/2,cam.y+H*.3);
+  if(b>=MAX_LV){ S.certAt=S.certAt||Date.now(); certAfterLv=true; save(); }
+  openModal('lvModal'); refreshTop();
+  if(PN) renderPanel(false);
+}
+$('lvModal').addEventListener('click',e=>{ if(certAfterLv&&!$('lvModal').classList.contains('on')){ certAfterLv=false; setTimeout(openCert,250); } });
+function openCert(){
+  let an=0; for(const k in S.land){ const d=S.land[k]; if(PENS[d.t]) an+=d.an.length; }
+  $('cDone').textContent=fmt(S.done);
+  $('cLand').textContent=Object.keys(S.land).length;
+  $('cAnimal').textContent=an;
+  const d=new Date(S.certAt||Date.now());
+  $('cDate').textContent=`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`;
+  drawCertArt();
+  openModal('certModal');
+}
+function drawCertArt(){
+  const g=$('certCv').getContext('2d');
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,560,300); g.setTransform(2,0,0,2,0,0);
+  g.fillStyle='#d8efc2'; rr(g,10,96,260,46,22); g.fill();
+  drawTree(g,26,124,.7,3); drawTree(g,256,120,.65,6);
+  drawBarn(g,70,128,.5);
+  drawCow(g,184,134,.62,-1); drawPig(g,132,138,.58,1); drawChicken(g,226,138,.5,-1);
+  const cx=140, cy=52;
+  g.fillStyle='#e8876c'; g.beginPath(); g.moveTo(cx-14,cy+10); g.lineTo(cx-22,cy+46); g.lineTo(cx-12,cy+40); g.lineTo(cx-6,cy+48); g.lineTo(cx-2,cy+14); g.fill();
+  g.beginPath(); g.moveTo(cx+14,cy+10); g.lineTo(cx+22,cy+46); g.lineTo(cx+12,cy+40); g.lineTo(cx+6,cy+48); g.lineTo(cx+2,cy+14); g.fill();
+  g.fillStyle='#f6c64e'; for(let i=0;i<16;i++){ const a=i*PI2/16; circ(g,cx+Math.cos(a)*27,cy+Math.sin(a)*27,6); g.fill(); }
+  g.fillStyle='#ffd965'; circ(g,cx,cy,26); g.fill();
+  g.fillStyle='#fff6d6'; circ(g,cx,cy,20); g.fill();
+  g.fillStyle='#c7684f'; g.font=`bold 17px ${FONT}`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('100',cx,cy+1);
+  sparkle(g,cx-46,cy-14,6,'#ffd36a'); sparkle(g,cx+48,cy-4,5,'#ffd36a'); sparkle(g,cx+34,cy-30,4,'#ffd36a');
 }
 function openModal(id){ $(id).classList.add('on'); }
 function closeModal(id){ $(id).classList.remove('on'); if(id==='pm') PN=null; }
@@ -2202,6 +2390,7 @@ function init(){
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  if(DEMO){ $('title').classList.add('hide'); running=true; setTimeout(openCert,300); }
 }
 $('startBtn').addEventListener('click',()=>{
   $('title').classList.add('hide');
