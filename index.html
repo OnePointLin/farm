@@ -493,7 +493,7 @@ function newSave(){
   land[2]={t:'field',plots:[null,null,null,null]};
   return {money:600,inv:{},land,slots:3,orders:[],done:0,xp:0,at:Date.now(),v:1};
 }
-const DEMO=false;
+const DEMO=true;
 function demoSave(){
   const s=newSave(), now=Date.now();
   const plan=['coop','field','cowshed','sty','field','feedmill','field','bakery','field','dairy','field','kitchen','coop','sweets','field','cowshed','field','sty','field','coop','field','field','field','field','field'];
@@ -1629,7 +1629,7 @@ function openOrders(){
         if(!o.who){ h+=`<div class="order wait">下一位居民 <b data-end="${o.next}" data-done="快到了"></b> 後來</div>`; return; }
         const ok=canDeliver(o);
         h+=`<div class="order"><div class="hd"><img src="${faceUrl(o.who)}" alt=""><div class="who">${o.who.name}<small>想要買這些</small></div><div class="rw"><div>${COIN}${fmt(o.money)}<span class="xp">經驗 +${orderXp(o)}</span></div></div></div>
-          <div class="items">${o.items.map(([id,q])=>`<span class="ochip ${inv(id)>=q?'ok':''}">${img(id)}${Math.min(inv(id),q)}/${q}</span>`).join('')}</div>
+          <div class="items">${o.items.map(([id,q])=>`<span class="ochip ${inv(id)>=q?'ok':''}">${img(id)}${inv(id)}/${q}</span>`).join('')}</div>
           <div class="ft"><button class="mbtn ${adLeft()?'ghost':'no'}" data-a="skip" data-v="${k}">${adLeft()?'看廣告換一張':'今天換完了'}</button><button class="mbtn mint ${ok?'':'no'}" data-a="give" data-v="${k}">交貨</button></div></div>`;
       });
       if(S.slots<SLOT_MAX){ const c=SLOT_COST[S.slots]; h+=`<button class="mbtn small ${S.money>=c?'':'no'}" data-a="more">擴充訂單欄位 ${S.slots}/${SLOT_MAX}　${COIN}${fmt(c)}</button>`; }
