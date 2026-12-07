@@ -129,7 +129,9 @@
       display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;font-weight:bold;color:var(--sub)}
   .qs img{width:38px;height:38px}
   .qs.done{border-style:solid;border-color:var(--mint);color:var(--mintd);background:#e9f7f2}
-  .qs.work{border-style:solid}
+  .qs.work{border-style:solid;border-color:#e8b98f}
+  .qs.wait{border-style:solid}
+  .qs.wait img{opacity:.45}
 
   .order{background:#fff;border:2.5px solid var(--line);border-radius:20px;padding:8px 9px 9px;margin-bottom:8px}
   .order .hd{display:flex;align-items:center;gap:8px}
@@ -173,6 +175,7 @@
   #title h1{font-size:38px;letter-spacing:6px;color:#d9735a;margin-top:6px;text-shadow:3px 3px 0 #fff}
   #title p{color:var(--sub);margin:8px 0 26px;letter-spacing:2px;font-size:15px}
   #title .mbtn{width:210px}
+  #title .ver{margin-top:14px;font-size:11px;color:#b89d86;letter-spacing:1px}
 
   /* ===== 等級 / 廣告錢 ===== */
   #lvPill{gap:6px;padding:0 12px 0 10px;font-size:15px}
@@ -362,6 +365,7 @@
   <h1>玫瑰金農場</h1>
   <p>種田、養動物、完成居民的訂單</p>
   <button class="mbtn" id="startBtn">開始經營</button>
+  <div class="ver">版本 2026.12.07 21:00</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1493,7 +1497,12 @@ function openMach(i){
       for(let k=0;k<QUEUE_MAX;k++){
         const j=d.jobs[k];
         if(!j) h+='<div class="qs">空位</div>';
-        else{ const r=D.r[j.r]; h+=j.end<=now?`<div class="qs done">${img(r.out)}完成</div>`:`<div class="qs work">${img(r.out)}<span data-end="${j.end}"></span></div>`; }
+        else{
+          const r=D.r[j.r], cur=d.jobs.find(x=>x.end>now);
+          if(j.end<=now) h+=`<div class="qs done">${img(r.out)}完成</div>`;
+          else if(j===cur) h+=`<div class="qs work">${img(r.out)}<span data-end="${j.end}"></span></div>`;
+          else h+=`<div class="qs wait">${img(r.out)}排隊中</div>`;
+        }
       }
       h+='</div>';
       if(d.jobs.some(j=>j.end<=now)) h+=`<button class="mbtn mint small" data-a="get" style="margin-bottom:10px">收取做好的東西</button>`;
