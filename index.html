@@ -43,7 +43,8 @@
   #money{color:#d9735a;display:inline-block;transition:transform .15s}
   #money.bump{transform:scale(1.2)}
   .grow{flex:1}
-  #homeBtn{width:40px;padding:0;justify-content:center}
+  #homeBtn,#sndBtn{width:40px;padding:0;justify-content:center}
+  #sndBtn:active{transform:translateY(2px)}
   #homeBtn:active{transform:translateY(2px)}
 
   /* ===== 下方按鈕 ===== */
@@ -240,6 +241,13 @@
   </div>
   <button class="pill" id="lvPill"><span class="lvn">Lv <span id="lvNum">1</span></span><span class="xpbar"><i id="xpFill"></i></span></button>
   <div class="grow"></div>
+  <button class="pill" id="sndBtn" aria-label="聲音">
+    <svg viewBox="0 0 30 30" aria-hidden="true">
+      <path d="M5 12 H10 L16 7 V23 L10 18 H5Z" fill="#e8876c" stroke="#e8876c" stroke-width="1.5" stroke-linejoin="round"/>
+      <g id="sndOn" fill="none" stroke="#e8876c" stroke-width="2.4" stroke-linecap="round"><path d="M19.5 11.5 Q22 15 19.5 18.5"/><path d="M22.5 8.5 Q27 15 22.5 21.5"/></g>
+      <g id="sndOff" stroke="#e8876c" stroke-width="2.4" stroke-linecap="round" style="display:none"><path d="M20 11 L26 19 M26 11 L20 19"/></g>
+    </svg>
+  </button>
   <button class="pill" id="homeBtn" aria-label="回到農場大門">
     <svg viewBox="0 0 30 30" aria-hidden="true">
       <path d="M4 14 L15 5 L26 14" fill="none" stroke="#e8876c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -365,7 +373,7 @@
   <h1>玫瑰金農場</h1>
   <p>種田、養動物、完成居民的訂單</p>
   <button class="mbtn" id="startBtn">開始經營</button>
-  <div class="ver">版本 2026.12.07 21:00</div>
+  <div class="ver">v2026.12.08 18:25</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1313,7 +1321,7 @@ function tapAt(sx,sy){
     const cost=landCost();
     ask('買下這塊地',`花 <b>${fmt(cost)}</b> 錢幣買下這塊地？<br>買了之後可以蓋田地、動物舍或工坊。`,()=>{
       if(S.money<cost){ toast('錢幣還不夠喔'); return; }
-      S.money-=cost; S.land[L.i]={t:null};
+      S.money-=cost; S.land[L.i]={t:null}; SFX.build();
       burst(L.x+P/2,L.y+P/2,['#fff3b0','#c9f0b0','#ffffff'],22,110);
       toast('買到新的土地了'); save(); refreshTop();
     });
@@ -1333,6 +1341,7 @@ function tapField(L,d){
     const got={};
     for(const [p,k] of ready){ got[p.c]=(got[p.c]||0)+1; d.plots[k]=null; const R=plotRect(L,k); burst(R.x+R.s/2,R.y+R.s/2,['#fff3b0','#c9f0b0','#ffffff'],6,70); flyItem(R.x+R.s/2,R.y+R.s/2,p.c); }
     let fy=L.y+16;
+    SFX.harvest();
     for(const id in got){ add(id,got[id]*2); floats.push({x:L.x+P/2,y:fy,text:`+${got[id]*2} ${NAMES[id]}`,life:0}); fy+=20; }
     save(); refreshTop(); return;
   }
@@ -1343,7 +1352,7 @@ function tapField(L,d){
       const R=plotRect(L,k);
       for(let i=0;i<8;i++) parts.push({type:'drop',x:R.x+R.s/2+(Math.random()-.5)*40,y:R.y+4,vx:(Math.random()-.5)*20,vy:20+Math.random()*30,life:0,max:.7+Math.random()*.3,g:200});
     }
-    toast('澆好水了，作物開始長大'); save(); return;
+    SFX.water(); toast('澆好水了，作物開始長大'); save(); return;
   }
   if(d.plots.some(p=>!p)){ openSeeds(L.i); return; }
   const g=d.plots.filter(p=>p&&p.w).sort((a,b)=>a.end-b.end)[0];
@@ -1359,7 +1368,7 @@ function plant(i,id){
     d.plots[k]={c:id,w:false,end:0}; n++;
   }
   if(!n){ toast(inv('seed_'+id)+inv(id)?'田地已經種滿了':'種子不夠，先買一些吧'); return; }
-  const L=LANDS[i]; burst(L.x+P/2,L.y+P/2,['#c9a27a','#a8d88f','#ffffff'],10,70);
+  const L=LANDS[i]; SFX.plant(); burst(L.x+P/2,L.y+P/2,['#c9a27a','#a8d88f','#ffffff'],10,70);
   toast(`種了 ${n} 格${CROPS[id].n}，點一下田地澆水`);
   save(); if(!d.plots.some(p=>!p)) closeModal('pm');
 }
@@ -1393,7 +1402,7 @@ function tapPen(L,d){
   const ready=d.an.filter(a=>a.fed&&a.end<=now);
   if(ready.length){
     d.an.forEach((a,k)=>{ if(a.fed&&a.end<=now){ a.fed=false; a.end=0; const p=penPos(L,d,k,T); flyItem(p.x,p.y-20,A.prod); burst(p.x,p.y-20,['#fff3b0','#ffffff'],6,60); } });
-    add(A.prod,ready.length);
+    add(A.prod,ready.length); SFX.harvest(); SFX[PENS[d.t].a]();
     floats.push({x:L.x+P/2,y:L.y+20,text:`+${ready.length} ${NAMES[A.prod]}`,life:0});
     save(); refreshTop(); return;
   }
@@ -1404,6 +1413,7 @@ function feedAll(i){
   const d=S.land[i], L=LANDS[i], A=ANIMALS[PENS[d.t].a], now=Date.now(); let n=0;
   d.an.forEach((a,k)=>{ if(!a.fed&&inv(A.feed)>0){ add(A.feed,-1); a.fed=true; a.end=now+A.time*1000; n++; const p=penPos(L,d,k,T); parts.push({type:'heart',x:p.x,y:p.y-30,vx:0,vy:-16,life:0,max:1}); } });
   if(!n){ toast(`${NAMES[A.feed]}不夠了`); return false; }
+  SFX.feed(); setTimeout(()=>SFX[PENS[d.t].a](),250);
   const left=d.an.filter(a=>!a.fed).length;
   toast(left?`餵了 ${n} 隻，${NAMES[A.feed]}不夠了`:`餵好了，${A.n}開始生產${NAMES[A.prod]}`);
   save(); return true;
@@ -1418,7 +1428,7 @@ function buyAnimal(type,i){
   const d=S.land[idx];
   if(d.an.length>=PENS[d.t].cap){ toast(`${BNAME[d.t]}已經滿了`); return; }
   if(S.money<A.cost){ toast('錢幣還不夠喔'); return; }
-  S.money-=A.cost; d.an.push({fed:false,end:0});
+  S.money-=A.cost; d.an.push({fed:false,end:0}); SFX.coin(); setTimeout(()=>SFX[type](),200);
   const L=LANDS[idx]; burst(L.x+P/2,L.y+P/2,['#ffd0e4','#fff3b0','#ffffff'],16,90);
   toast(`新的${A.n}來了，記得餵飼料`); bumpMoney(); save(); refreshTop();
 }
@@ -1472,7 +1482,7 @@ function collectMach(i){
   d.jobs=d.jobs.filter(j=>j.end>now);
   let fy=L.y+30;
   for(const id in got){ add(id,got[id]); floats.push({x:L.x+P/2,y:fy,text:`+${got[id]} ${NAMES[id]}`,life:0}); fy+=20; flyItem(L.x+P/2,L.y+P/2,id); }
-  burst(L.x+P/2,L.y+P/2-20,['#fff3b0','#ffd0e4','#ffffff'],12,80);
+  SFX.harvest(); burst(L.x+P/2,L.y+P/2-20,['#fff3b0','#ffd0e4','#ffffff'],12,80);
   save(); refreshTop();
 }
 function make(i,ri){
@@ -1484,7 +1494,7 @@ function make(i,ri){
   for(const [id,q] of r.in) add(id,-q);
   const last=d.jobs.reduce((m,j)=>Math.max(m,j.end),now);
   d.jobs.push({r:ri,end:Math.max(now,last)+r.t*1000});
-  toast(`開始做${NAMES[r.out]}`); save();
+  SFX.make(); toast(`開始做${NAMES[r.out]}`); save();
 }
 function openMach(i){
   const d=S.land[i], D=MACH[d.t];
@@ -1541,7 +1551,7 @@ function openBuild(i){
       const B=BUILDS.find(b=>b.id===v); if(!B||lockLv(v)) return;
       if(MACH[v]&&owned().mach[v]){ toast('每種工坊只能蓋一間'); return; }
       if(S.money<B.cost){ toast('錢幣還不夠喔'); return; }
-      S.money-=B.cost;
+      S.money-=B.cost; SFX.build();
       S.land[i]=v==='field'?{t:v,plots:[null,null,null,null]}:PENS[v]?{t:v,an:[]}:{t:v,jobs:[]};
       const L=LANDS[i]; confetti(L.x+P/2,L.y+P/2);
       toast(`${B.n}蓋好了`); closeModal('pm'); save(); refreshTop();
@@ -1552,7 +1562,7 @@ function openBuild(i){
 function demolish(i){
   const d=S.land[i];
   ask('要拆掉嗎',`拆掉${BNAME[d.t]}後會變回空地，<br>不會退還錢幣。`,()=>{
-    S.land[i]={t:null}; closeModal('pm');
+    S.land[i]={t:null}; closeModal('pm'); SFX.poof();
     const L=LANDS[i]; burst(L.x+P/2,L.y+P/2,['#e3d5c4','#cdbba6','#ffffff'],20,90);
     toast('變回空地了'); save();
   });
@@ -1561,7 +1571,7 @@ function demolish(i){
 /* ================= 商店 / 倉庫 ================= */
 function buy(id,n,cost){
   if(S.money<cost){ toast('錢幣還不夠喔'); return false; }
-  S.money-=cost; add(id,n); bumpMoney(); toast(`買了 ${n} 個${NAMES[id]}`); save(); refreshTop(); return true;
+  S.money-=cost; add(id,n); SFX.coin(); bumpMoney(); toast(`買了 ${n} 個${NAMES[id]}`); save(); refreshTop(); return true;
 }
 let shopTab='seed';
 function openShop(){
@@ -1622,7 +1632,7 @@ function openBarn(){
     },
     act:(a,v)=>{
       if(a!=='sell'||inv(v)<1||v.startsWith('seed_')) return;
-      add(v,-1); S.money+=sellPrice(v); bumpMoney(); save(); refreshTop();
+      add(v,-1); S.money+=sellPrice(v); SFX.coin(); bumpMoney(); save(); refreshTop();
     }
   });
 }
@@ -1668,7 +1678,7 @@ function deliver(k){
   if(!$('pm').classList.contains('on')) floats.push({x:sp.x,y:sp.y-40,text:'+'+fmt(o.money),life:0});
   folkLeave(k,true);
   S.orders[k]={next:Date.now()+REFILL};
-  toast(`${o.who.name}付了 ${fmt(o.money)} 錢幣　經驗 +${gx}`);
+  SFX.coins(); toast(`${o.who.name}付了 ${fmt(o.money)} 錢幣　經驗 +${gx}`);
   bumpMoney(); save(); refreshTop();
 }
 
@@ -2074,7 +2084,7 @@ function showAd(cb){
   $('adCta').textContent=ad.cta; $('adCta').style.background=ad.col;
   adCb=cb; let n=3; const btn=$('adClose');
   btn.textContent=n; btn.classList.remove('ready');
-  $('ad').classList.add('on');
+  $('ad').classList.add('on'); duck(true);
   clearInterval(adTimer);
   adTimer=setInterval(()=>{
     n--;
@@ -2088,13 +2098,106 @@ function showAd(cb){
 }
 $('adClose').addEventListener('click',()=>{
   if(!$('adClose').classList.contains('ready')) return;
-  $('ad').classList.remove('on'); const cb=adCb; adCb=null; if(cb) cb();
+  $('ad').classList.remove('on'); duck(false); const cb=adCb; adCb=null; if(cb) cb();
 });
 $('adCta').addEventListener('click',()=>toast('這只是廣告啦'));
 
+/* ================= 聲音 ================= */
+const SND_KEY='rg_farm_snd';
+const SND={music:true,sfx:true};
+try{ Object.assign(SND,JSON.parse(localStorage.getItem(SND_KEY))||{}); }catch(e){}
+let AC=null, mGain=null, sGain=null, bgmOn=false, bgmT=null, bgmNext=0, bgmStep=0;
+const MUSIC_VOL=.3, SFX_VOL=.32;
+function ac(){
+  if(!AC){
+    try{
+      AC=new (window.AudioContext||window.webkitAudioContext)();
+      mGain=AC.createGain(); sGain=AC.createGain();
+      mGain.gain.value=SND.music?MUSIC_VOL:0; sGain.gain.value=SND.sfx?SFX_VOL:0;
+      mGain.connect(AC.destination); sGain.connect(AC.destination);
+    }catch(e){ AC=null; return null; }
+  }
+  if(AC.state==='suspended'&&!document.hidden) AC.resume();
+  return AC;
+}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function note(dest,f,t0,dur,type,vol,att){
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t0);
+  g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+(att||.01)); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g); g.connect(dest); o.start(t0); o.stop(t0+dur+.05);
+  return o;
+}
+function blip(f,dur,type,vol,delay){ if(!SND.sfx||!ac()) return; note(sGain,f,AC.currentTime+(delay||0),dur,type||'sine',vol||.3); }
+function sweep(f1,f2,dur,type,vol,delay){ if(!SND.sfx||!ac()) return; const t0=AC.currentTime+(delay||0); const o=note(sGain,f1,t0,dur,type,vol); o.frequency.exponentialRampToValueAtTime(f2,t0+dur); }
+function hiss(dur,vol,freq,delay){
+  if(!SND.sfx||!ac()) return;
+  const t0=AC.currentTime+(delay||0), len=Math.floor(AC.sampleRate*dur), buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len);
+  const s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain();
+  f.type='bandpass'; f.frequency.value=freq||1800; f.Q.value=.8; g.gain.value=vol||.25;
+  s.buffer=buf; s.connect(f); f.connect(g); g.connect(sGain); s.start(t0);
+}
+const SFX={
+  tap:()=>blip(880,.07,'sine',.16),
+  open:()=>{ blip(660,.08,'sine',.15); blip(990,.1,'sine',.13,.05); },
+  coin:()=>{ blip(1319,.1,'square',.06); blip(1976,.22,'square',.05,.07); },
+  coins:()=>{ for(let i=0;i<5;i++) blip(1319+i*130,.1,'square',.045,i*.06); blip(2093,.3,'triangle',.12,.32); },
+  harvest:()=>{ [659,784,988,1319].forEach((f,i)=>blip(f,.16,'triangle',.22,i*.06)); },
+  plant:()=>{ sweep(520,260,.12,'sine',.3); blip(392,.1,'triangle',.14,.1); },
+  water:()=>{ hiss(.5,.22,2200); for(let i=0;i<4;i++) blip(1400+Math.random()*800,.06,'sine',.08,.08+i*.09); },
+  feed:()=>{ for(let i=0;i<3;i++) blip(300+i*40,.07,'triangle',.2,i*.1); },
+  chicken:()=>{ sweep(1200,1700,.07,'square',.045); sweep(1300,1800,.07,'square',.045,.11); },
+  cow:()=>{ sweep(230,165,.55,'sawtooth',.055); },
+  pig:()=>{ sweep(390,300,.13,'sawtooth',.055); sweep(390,280,.15,'sawtooth',.055,.17); },
+  make:()=>{ blip(523,.08,'triangle',.2); blip(784,.12,'triangle',.2,.08); },
+  build:()=>{ [523,659,784,1047].forEach((f,i)=>blip(f,.22,'triangle',.22,i*.08)); hiss(.3,.08,600); },
+  level:()=>{ [523,659,784,1047,784,1047,1319].forEach((f,i)=>blip(f,.26,'triangle',.24,i*.09)); },
+  no:()=>{ blip(330,.12,'triangle',.18); blip(262,.18,'triangle',.18,.1); },
+  poof:()=>hiss(.35,.2,500),
+};
+/* 背景音樂：音樂盒風，C 大調 8 小節循環 */
+const BGM_MEL=[
+  76,0,79,0,81,79,76,0,   72,0,76,0,74,72,69,0,   72,0,77,0,76,74,72,0,   74,0,79,0,76,0,74,0,
+  76,79,84,0,83,81,79,0,  81,0,79,76,74,0,72,0,   74,0,77,0,76,74,72,0,   71,0,74,0,72,0,0,0];
+const BGM_CH=[[48,[60,64,67]],[45,[57,60,64]],[41,[57,60,65]],[43,[55,59,62]],[48,[60,64,67]],[45,[57,60,64]],[50,[57,62,65]],[43,[55,59,62]]];
+const BGM_STEP=60/96/2;
+function bgmTick(){
+  if(!AC||!bgmOn) return;
+  if(bgmNext<AC.currentTime) bgmNext=AC.currentTime+.05;
+  while(bgmNext<AC.currentTime+.4){
+    const i=bgmStep%64, pos=i%8, ch=BGM_CH[Math.floor(i/8)], t=bgmNext, m=BGM_MEL[i];
+    if(m){ note(mGain,mtof(m),t,.9,'sine',.5,.008); note(mGain,mtof(m+12),t,.35,'sine',.07,.005); }
+    if(pos===0||pos===4) note(mGain,mtof(ch[0]),t,.6,'triangle',.42,.02);
+    if(pos%2===0) note(mGain,mtof(ch[1][(pos/2)%3]),t,.45,'triangle',.11,.02);
+    bgmNext+=BGM_STEP; bgmStep++;
+  }
+}
+function bgmStart(){ if(!SND.music||bgmOn||document.hidden||!ac()) return; bgmOn=true; bgmNext=AC.currentTime+.1; clearInterval(bgmT); bgmT=setInterval(bgmTick,100); bgmTick(); }
+function bgmStop(){ bgmOn=false; clearInterval(bgmT); }
+function duck(on){}
+function saveSnd(){ try{ localStorage.setItem(SND_KEY,JSON.stringify(SND)); }catch(e){} }
+function applySnd(){
+  if(AC){ mGain.gain.setTargetAtTime(SND.music?MUSIC_VOL:0,AC.currentTime,.05); sGain.gain.setTargetAtTime(SND.sfx?SFX_VOL:0,AC.currentTime,.05); }
+  if(SND.music) bgmStart(); else bgmStop();
+  $('sndOn').style.display=(SND.music||SND.sfx)?'':'none'; $('sndOff').style.display=(SND.music||SND.sfx)?'none':'';
+}
+function openSound(){
+  showPanel({id:'snd',title:'聲音',
+    render:()=>`<div class="list">
+      <div class="it"><div class="info"><div class="nm">背景音樂</div></div><div class="btns"><button class="sbtn ${SND.music?'mint':'no'}" data-a="music">${SND.music?'開':'關'}</button></div></div>
+      <div class="it"><div class="info"><div class="nm">音效</div></div><div class="btns"><button class="sbtn ${SND.sfx?'mint':'no'}" data-a="sfx">${SND.sfx?'開':'關'}</button></div></div></div>`,
+    act:(a)=>{ SND[a]=!SND[a]; saveSnd(); ac(); applySnd(); if(SND.sfx) SFX.tap(); }
+  });
+}
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ ac(); bgmStart(); },true));
+/* 載入時先試著直接播放，瀏覽器允許就會有聲音 */
+(function tryAuto(){ try{ ac(); if(AC){ AC.resume().then(()=>{ if(AC.state==='running') bgmStart(); }).catch(()=>{}); if(AC.state==='running') bgmStart(); } }catch(e){} })();
+$('sndOn').style.display=(SND.music||SND.sfx)?'':'none'; $('sndOff').style.display=(SND.music||SND.sfx)?'none':'';
+
 /* ================= 面板系統 ================= */
 let PN=null;
-function showPanel(p){ PN=p; renderPanel(true); openModal('pm'); }
+function showPanel(p){ PN=p; renderPanel(true); openModal('pm'); if(p.id!=='snd') SFX.open(); }
 function renderPanel(top){
   if(!PN) return;
   const panel=$('pm').querySelector('.panel'), st=panel.scrollTop;
@@ -2107,6 +2210,7 @@ function renderPanel(top){
 }
 $('pmBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]'); if(!b||!PN) return;
+  if(b.classList.contains('no')&&b.dataset.a!=='music'&&b.dataset.a!=='sfx') SFX.no(); else if(b.dataset.a==='tab') SFX.tap();
   const cur=PN;
   cur.act(b.dataset.a,b.dataset.v);
   if(PN===cur&&$('pm').classList.contains('on')) renderPanel(false);
@@ -2124,7 +2228,7 @@ function tickTimers(){
 
 /* ================= UI ================= */
 let toastT;
-function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),2000); }
+function toast(t){ if(/不夠|滿了|要先|才能|排滿|用完了|看完了/.test(t)) SFX.no(); const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),2000); }
 function bumpMoney(){ const e=$('money'); e.classList.add('bump'); clearTimeout(bumpMoney.t); bumpMoney.t=setTimeout(()=>e.classList.remove('bump'),160); }
 let ordReady=0;
 function refreshTop(){
@@ -2148,7 +2252,7 @@ $('cashBtn').addEventListener('click',()=>{
     S.cashUsed=(S.cashUsed||0)+1; S.money+=AD_CASH;
     const r=$('cashBtn').getBoundingClientRect(), ico=$('coinIco').getBoundingClientRect();
     for(let i=0;i<6;i++) flyers.push({x:r.left+r.width/2,y:r.top+r.height/2,tx:ico.left+ico.width/2,ty:ico.top+ico.height/2,t:-i*.06,dur:.6,coin:true});
-    toast(`拿到 ${AD_CASH} 錢幣，今天還能看 ${cashLeft()} 次`);
+    SFX.coins(); toast(`拿到 ${AD_CASH} 錢幣，今天還能看 ${cashLeft()} 次`);
     bumpMoney(); save(); refreshTop();
   });
 });
@@ -2166,7 +2270,7 @@ function levelUp(a,b){
   $('lvUnl').style.display=ks.length?'flex':'none';
   confetti(cam.x+W/2,cam.y+H*.3);
   if(b>=MAX_LV){ S.certAt=S.certAt||Date.now(); certAfterLv=true; save(); }
-  openModal('lvModal'); refreshTop();
+  openModal('lvModal'); SFX.level(); refreshTop();
   if(PN) renderPanel(false);
 }
 $('lvModal').addEventListener('click',e=>{ if(certAfterLv&&!$('lvModal').classList.contains('on')){ certAfterLv=false; setTimeout(openCert,250); } });
@@ -2207,6 +2311,7 @@ $('askOk').addEventListener('click',()=>{ closeModal('askModal'); if(askCb) askC
 $('bShop').addEventListener('click',()=>{ if(running) openShop(); });
 $('bBarn').addEventListener('click',()=>{ if(running) openBarn(); });
 $('bOrd').addEventListener('click',()=>{ if(running) openOrders(); });
+$('sndBtn').addEventListener('click',()=>{ ac(); openSound(); });
 $('homeBtn').addEventListener('click',()=>{ if(running){ vel.x=vel.y=0; focusHome(false); } });
 
 /* ================= 特效 ================= */
@@ -2408,13 +2513,16 @@ function init(){
 }
 $('startBtn').addEventListener('click',()=>{
   $('title').classList.add('hide');
-  running=true;
+  running=true; ac(); SFX.open(); bgmStart();
   if(backMsg){ $('backD').innerHTML=backMsg; openModal('backModal'); }
   else if(!isReturning) setTimeout(()=>toast('點一下田地，買種子來種小麥吧'),600);
 });
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',()=>setTimeout(resize,200));
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(); else refreshTop(); });
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ save(); bgmStop(); if(AC) AC.suspend(); }
+  else{ refreshTop(); if(AC){ AC.resume(); bgmStart(); } }
+});
 window.addEventListener('pagehide',save);
 init();
 </script>
