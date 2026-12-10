@@ -373,7 +373,7 @@
   <h1>玫瑰金農場</h1>
   <p>種田、養動物、完成居民的訂單</p>
   <button class="mbtn" id="startBtn">開始經營</button>
-  <div class="ver">v2026.12.08 18:25</div>
+  <div class="ver">v2026.12.10 08:51</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2108,7 +2108,11 @@ const SND={music:true,sfx:true};
 try{ Object.assign(SND,JSON.parse(localStorage.getItem(SND_KEY))||{}); }catch(e){}
 let AC=null, mGain=null, sGain=null, bgmOn=false, bgmT=null, bgmNext=0, bgmStep=0;
 const MUSIC_VOL=.3, SFX_VOL=.32;
+/* iOS：讓網頁音訊用「播放」類別，靜音鍵打開時也有聲音 */
+function setAudioSession(){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){} }
+setAudioSession();
 function ac(){
+  setAudioSession();
   if(!AC){
     try{
       AC=new (window.AudioContext||window.webkitAudioContext)();
